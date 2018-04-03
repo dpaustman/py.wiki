@@ -1,1 +1,1 @@
-http://etrans1.huawei.com/valid.aspx?d=nbWoZDSobbdLBy+DgOmIyu8wI3eDzy+SLuketbmFaFxPzJooNnMdLmiELHMZ/9UbViKrQf6sthP2RncaRgsmhFDIo4RFhK95kFThxuD/V9BlU7NmbV0saMGYjPBvlGPEse+3zQXjgU93ivXrxmCU9yk3MZYT0DX2zT0iALQNe/aNVa/aBnaeiFUNfabm2nhZNmFn4wbfWIcLzU7cPY3I526s7vvwmX9IhR+ROKTskYFmrOPUi/foIaDxvyqXVe+nYgzXncWeFXoDchVVDrxyEEdtNZ7JlLfFKmNF81JZRbVT/uhS26Ro0KKmXINZD7pTIQkaLEg5rfe+tVNDjy+j8Q==
+ALTER TABLE host_info_mng DROP COLUMN release_level, DROP COLUMN version_number;
