@@ -1,2 +1,9 @@
 oo
 https://blog.csdn.net/lixucpf/article/details/18314409
+表单：auth_sys_role
+用户信息：
+工号：f3baf1fee61d45569e075e8d3c1f97ce
+姓名：CloudLauch
+角色：ADMIN
+电话号码：18384261361
+邮件：liupeiyin@huawei.com
