@@ -1,74 +1,70 @@
 oo
 https://blog.csdn.net/lixucpf/article/details/18314409
-insert into auth_sys_role(gmt_create,gmt_modified,user_id,sys_role) values(now(),now(),'f3baf1fee61d45569e075e8d3c1f97ce','ADMIN');
-ALTER TABLE `auth_sys_role`
-MODIFY COLUMN `user_id`  varchar(128) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '用户id' AFTER `gmt_modified`;
+mysqldump -udbadmin -pD@#evc657x --default-character-set=utf8 --opt --master-data=1 --single-transaction ctservice serviceinfo  > /clouddragonData/0711.sql
 
-alter table scene_mng add `is_docker` CHAR(1) NULL DEFAULT 'N' COMMENT '是否为容器部署（是Y；否N）',
-add `zone` VARCHAR(8) NULL DEFAULT NULL COMMENT '区域（通用区GENERAL；绿区GREEN；黄区YELLOW；蓝区BLUE；外网OUTER）';
--- --------------------------------------------------------
--- 主机:                           10.64.164.82
--- 服务器版本:                        5.6.36-log - MySQL Community Server (GPL)
--- 服务器操作系统:                      Linux
--- HeidiSQL 版本:                  8.3.0.4833
--- --------------------------------------------------------
+old 10.21.139.154   grant replication slave on *.* to repl_opsdev@'10.21.139.133' identified by 'y89Gp$Dza1';flush privileges;
+new 10.21.139.133
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+grant replication slave on *.* to repl_opsdev@'10.21.139.154' identified by 'y89Gp$Dza1';flush privileges;
+grant replication slave on *.* to repl_opsdev@'10.21.139.133' identified by 'y89Gp$Dza1';flush privileges;
 
--- 导出  表 cmdb.docker_info_mng 结构
-CREATE TABLE IF NOT EXISTS `docker_info_mng` (
-  `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT '主键id',
-  `docker_name` varchar(32) NOT NULL COMMENT '容器名称',
-  `docker_image` varchar(128) NOT NULL COMMENT '容器镜像',
-  `image_pull_policy` varchar(16) NOT NULL COMMENT '拉取规则',
-  `resources` varchar(128) NOT NULL COMMENT '{"requests":{"memory":"1Gi","cpu":"1024m"},"limits":{"memory":"2Gi","cpu":"2048m"}}',
-  `ports` varchar(128) NOT NULL COMMENT '[{"protocol":"TCP","containerPort":8080}]',
-  `pod_name` varchar(64) NOT NULL COMMENT 'pod名称',
-  `pod_namespace` varchar(32) NOT NULL COMMENT 'pod名称空间',
-  `node_name` varchar(32) NOT NULL COMMENT '节点名称',
-  `restart_policy` varchar(32) NOT NULL COMMENT '重启规则',
-  `scheduler_name` varchar(32) NOT NULL COMMENT '调度器',
-  `gmt_create` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `gmt_modified` datetime NOT NULL COMMENT '修改时间',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='容器信息管理表';
+CHANGE MASTER TO MASTER_LOG_FILE='master-bin.000017', MASTER_LOG_POS=120;
 
--- 数据导出被取消选择。
-/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS) */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+more wenjian
 
--- --------------------------------------------------------
--- 主机:                           10.64.164.82
--- 服务器版本:                        5.6.36-log - MySQL Community Server (GPL)
--- 服务器操作系统:                      Linux
--- HeidiSQL 版本:                  8.3.0.4833
--- --------------------------------------------------------
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+stop slave;
+CHANGE MASTER TO MASTER_HOST='10.21.139.154',MASTER_USER='repl_opsdev', MASTER_PASSWORD='y89Gp$Dza1', MASTER_PORT=3306,MASTER_LOG_FILE='master-bin.000012', MASTER_LOG_POS=120;
+start slave;
 
--- 导出  表 cmdb.docker_comp_relation 结构
-CREATE TABLE IF NOT EXISTS `docker_comp_relation` (
-  `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT '主键id',
-  `docker_id` bigint(11) NOT NULL COMMENT '容器id',
-  `business_id` bigint(11) NOT NULL COMMENT '业务id',
-  `service_id` bigint(11) NOT NULL COMMENT '服务id',
-  `comp_id` bigint(11) NOT NULL COMMENT '组件id',
-  `env_id` bigint(11) NOT NULL COMMENT '环境id',
-  `gmt_create` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `gmt_modified` datetime NOT NULL COMMENT '修改时间',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_docker_comp_env` (`docker_id`,`comp_id`,`env_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='容器组件关联表';
+show slave status\G
+ 
 
--- 数据导出被取消选择。
-/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS) */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-ALTER table host_info_mng add stack_id VARCHAR(100) NULL DEFAULT NULL COMMENT 'fleet堆栈ID';
+
+把MySQL设置为只读
+mysql> show global variables like "%read_only%";
+mysql> flush tables with read lock;
+mysql> set global read_only=1;
+mysql> show global variables like "%read_only%";
+
+
+将MySQL从只读设置为读写状态的命令：
+mysql> unlock tables;
+mysql> set global read_only=0;
+
+导出数据
+mysqldump -udbadmin -pD@#evc657x --default-character-set=utf8 --opt --master-data=1 --single-transaction --flush-logs --all-databases  > cmdb.sql
+
+grant replication slave on *.* to repl_opsdev@'100.101.7.28' identified by 'y89Gp$Dza1';flush privileges;
+
+CHANGE MASTER TO MASTER_LOG_FILE='master-bin.000146', MASTER_LOG_POS=120;
+
+新库主
+stop slave;
+CHANGE MASTER TO MASTER_HOST='100.121.9.212',MASTER_USER='repl_opsdev', MASTER_PASSWORD='y89Gp$Dza1', MASTER_PORT=3306,MASTER_LOG_FILE='master-bin.000146', MASTER_LOG_POS=120;
+start slave;
+
+旧库主
+grant replication slave on *.* to repl_opddev@'100.101.7.28' identified by 'y89Gp$Dza1';flush privileges;
+grant replication slave on *.* to repl_opddev@'100.101.7.11' identified by 'y89Gp$Dza1';flush privileges;
+
+新库备
+stop slave;
+CHANGE MASTER TO MASTER_HOST='100.101.7.28',MASTER_USER='repl_opddev', MASTER_PASSWORD='y89Gp$Dza1', MASTER_PORT=3306,MASTER_LOG_FILE='master-bin.000008', MASTER_LOG_POS=120;
+start slave;
+
+廊坊AB两个应用、
+
+数据迁移完后；
+
+备节点：
+flush logs;
+show master status\G
+
+主节点
+stop slave;
+CHANGE MASTER TO MASTER_HOST='100.101.7.11',MASTER_USER='repl_opddev', MASTER_PASSWORD='y89Gp$Dza1', MASTER_PORT=3306,MASTER_LOG_FILE='master-bin.000008', MASTER_LOG_POS=120;
+start slave;
+
+master-bin.000008从备节点获取
+
